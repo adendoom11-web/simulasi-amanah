@@ -1,0 +1,25 @@
+# Simulasi Pembiayaan Amanah (Nasabah Eksternal)
+
+Aplikasi mandiri kalkulator simulasi pembiayaan kendaraan **Amanah (Nasabah Eksternal)** — Pegadaian Syariah Cabang Daan Mogot.
+
+## Fitur
+- Perhitungan otomatis untuk tenor **12, 18, 24, dan 36 bulan** (TLO, IJK Eksternal, Administrasi, Warmeking/Fidusia, Total DP & Admin, dan Angsuran per Bulan).
+- Format input nominal otomatis dalam Rupiah (`Rp ...`) serta tombol saran otomatis DP 10%.
+- **Cetak Ringkasan untuk Nasabah**, **Ekspor Gambar (PNG)**, dan **PDF Internal** (langsung unduh file `.pdf` lengkap).
+- Responsif untuk desktop maupun HP.
+
+## Cara Menjalankan Secara Lokal
+```bash
+npm install
+npm run dev
+```
+
+## Cara Push ke GitHub Secara Mandiri
+1. Buat repositori baru kosong di GitHub (misalnya `simulasi-amanah-eksternal`).
+2. Jalankan perintah berikut di dalam folder proyek ini:
+```bash
+git remote add origin https://github.com/USERNAME/simulasi-amanah-eksternal.git
+git branch -M main
+git push -u origin main
+```
+3. Setelah di-push, proyek bisa langsung di-deploy ke **Vercel** atau **Netlify** tanpa memerlukan konfigurasi database maupun `.env`.

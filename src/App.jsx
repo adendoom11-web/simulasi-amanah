@@ -184,26 +184,32 @@ const simFieldStyle = {
   boxSizing: "border-box",
 };
 
-const simMetricCardStyle = {
-  background: "#F6F3EA",
-  border: "1px solid #DCD4C0",
+const simDpSummaryStyle = {
+  background: "#EEF6F0",
+  border: "1px solid #C8E6C9",
   borderRadius: 8,
-  padding: "12px 14px",
+  padding: "14px 18px",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 12,
+  flexWrap: "wrap",
+  marginTop: 18,
 };
 
 const simMetricKStyle = {
   fontFamily: "'Helvetica Neue', Arial, sans-serif",
-  fontSize: 10.5,
+  fontSize: 11.5,
+  fontWeight: 700,
   textTransform: "uppercase",
-  letterSpacing: 0.5,
-  color: "#3F5A54",
+  letterSpacing: 0.6,
+  color: "#1F4D43",
 };
 
 const simMetricVStyle = {
-  fontSize: 16.5,
+  fontSize: 20,
   fontWeight: 700,
-  color: "#123530",
-  marginTop: 3,
+  color: "#0A5C36",
 };
 
 function simThStyle(align) {
@@ -242,7 +248,6 @@ const APP_CSS = `
   .simulator-panel { width: 100%; }
   .simulator-header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .simulator-data-card, .simulator-result-card { overflow: hidden; }
-  .simulator-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
   .simulator-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .simulator-table-wrap table { min-width: 580px; }
 
@@ -271,9 +276,8 @@ const APP_CSS = `
     .simulator-input-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
     .simulator-input-grid > div { grid-column: auto !important; }
     .simulator-data-card input, .simulator-data-card select { font-size: 16px !important; min-height: 46px; }
-    .simulator-metrics { grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-top: 12px !important; }
-    .simulator-metrics > div { min-width: 0; padding: 12px !important; }
-    .simulator-metrics > div > div:last-child { font-size: 14px !important; word-break: break-word; }
+    .simulator-dp-summary { margin-top: 14px !important; padding: 12px 14px !important; }
+    .simulator-dp-summary-val { font-size: 17px !important; }
     .simulator-table-wrap table { min-width: 540px; font-size: 12px !important; }
     .simulator-actions { flex-direction: column !important; }
     .simulator-actions button { width: 100%; justify-content: center; min-height: 46px; border-radius: 9px !important; }
@@ -282,7 +286,6 @@ const APP_CSS = `
   @media (max-width: 390px) {
     .amanah-content { padding-left: 10px !important; padding-right: 10px !important; }
     .simulator-data-card, .simulator-result-card { padding: 12px !important; }
-    .simulator-metrics { grid-template-columns: 1fr !important; }
   }
 `;
 
@@ -657,22 +660,22 @@ export default function App() {
               </div>
             </div>
 
-            <div className="simulator-metrics">
-              <div style={simMetricCardStyle}>
+            <div className="simulator-dp-summary" style={simDpSummaryStyle}>
+              <div>
                 <div style={simMetricKStyle}>DP Kendaraan</div>
-                <div style={simMetricVStyle}>{formatRupiah(result.dpKendaraan)}</div>
+                <div
+                  style={{
+                    fontFamily: "'Helvetica Neue', Arial, sans-serif",
+                    fontSize: 11.5,
+                    color: "#3F5A54",
+                    marginTop: 2,
+                  }}
+                >
+                  Selisih Harga OTR − Uang Pinjaman
+                </div>
               </div>
-              <div style={simMetricCardStyle}>
-                <div style={simMetricKStyle}>Rasio UP / OTR</div>
-                <div style={simMetricVStyle}>{result.rasio.toFixed(2)}%</div>
-              </div>
-              <div style={simMetricCardStyle}>
-                <div style={simMetricKStyle}>Diskon Ujrah</div>
-                <div style={simMetricVStyle}>{(result.diskonUjrah * 100).toFixed(2)}%</div>
-              </div>
-              <div style={simMetricCardStyle}>
-                <div style={simMetricKStyle}>Biaya {result.notarisInfo.jenis}</div>
-                <div style={simMetricVStyle}>{formatRupiah(result.notarisInfo.biaya)}</div>
+              <div className="simulator-dp-summary-val" style={simMetricVStyle}>
+                {formatRupiah(result.dpKendaraan)}
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Download } from "lucide-react";
-import { DANANTARA_LOGO, PEGADAIAN_LOGO } from "./logos";
+import { DANANTARA_LOGO, KK_LOGO, PEGADAIAN_LOGO } from "./logos";
 
 const loadImage = (src) =>
   new Promise((resolve) => {
@@ -237,7 +237,7 @@ const APP_CSS = `
   body { overflow-x: hidden; background: #F8F9FA; }
   .amanah-app { min-height: 100vh; min-height: 100dvh; }
   .amanah-app button, .amanah-app input, .amanah-app select { -webkit-tap-highlight-color: transparent; }
-  .amanah-header-logos { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .amanah-header-logos { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
   .amanah-content { max-width: 980px; margin: 0 auto; padding: 28px 24px 60px; }
   .simulator-panel { width: 100%; }
   .simulator-header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
@@ -252,9 +252,10 @@ const APP_CSS = `
       position: sticky; top: 0; z-index: 50;
       box-shadow: 0 2px 12px rgba(0,0,0,.12);
     }
-    .amanah-header-logos { margin-bottom: 8px !important; }
-    .amanah-header-logos img:first-child { height: 22px !important; max-width: 45%; }
-    .amanah-header-logos img:last-child { height: 27px !important; max-width: 45%; }
+    .amanah-header-logos { margin-bottom: 8px !important; gap: 8px !important; }
+    .amanah-header-logos img:first-child { height: 20px !important; max-width: 32%; }
+    .amanah-header-logos img:nth-child(2) { height: 24px !important; max-width: 30%; }
+    .amanah-header-logos img:last-child { height: 25px !important; max-width: 32%; }
     .amanah-header-title { font-size: 15px !important; line-height: 1.25; }
     .amanah-header-subtitle { font-size: 10.5px !important; margin-top: 3px; }
     .amanah-content { max-width: none !important; width: 100%; padding: 16px 12px 32px !important; }
@@ -315,15 +316,16 @@ export default function App() {
   };
 
   const handleDownloadPng = async () => {
-    const [logoDanantara, logoPegadaian] = await Promise.all([
+    const [logoDanantara, logoKK, logoPegadaian] = await Promise.all([
       loadImage(DANANTARA_LOGO),
+      loadImage(KK_LOGO),
       loadImage(PEGADAIAN_LOGO),
     ]);
 
     const width = 520;
     const padding = 24;
     const rowH = 26;
-    const headerH = 126;
+    const headerH = 166;
     const canvasHeight = headerH + 28 + result.perTenor.length * rowH + 52;
     const canvasWidth = width + padding * 2;
 
@@ -337,6 +339,8 @@ export default function App() {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
+    const centerX = padding + width / 2;
+
     if (logoDanantara) {
       const dH = 26;
       const dRatio =
@@ -344,6 +348,16 @@ export default function App() {
           ? logoDanantara.naturalWidth / logoDanantara.naturalHeight
           : 3.78;
       ctx.drawImage(logoDanantara, padding, 18, dH * dRatio, dH);
+    }
+
+    if (logoKK) {
+      const kH = 34;
+      const kRatio =
+        logoKK.naturalWidth && logoKK.naturalHeight
+          ? logoKK.naturalWidth / logoKK.naturalHeight
+          : 2;
+      const kW = kH * kRatio;
+      ctx.drawImage(logoKK, centerX - kW / 2, 14, kW, kH);
     }
 
     if (logoPegadaian) {
@@ -357,29 +371,28 @@ export default function App() {
     }
 
     ctx.textAlign = "center";
-    const centerX = padding + width / 2;
     ctx.fillStyle = "#0A5C36";
     ctx.font = "bold 15px Arial, sans-serif";
-    ctx.fillText("PEGADAIAN SYARIAH DAAN MOGOT", centerX, 28);
+    ctx.fillText("PEGADAIAN SYARIAH DAAN MOGOT", centerX, 68);
     ctx.fillStyle = "#5F5E5A";
     ctx.font = "11.5px Arial, sans-serif";
-    ctx.fillText("Ringkasan Simulasi Pembiayaan Amanah", centerX, 44);
+    ctx.fillText("Ringkasan Simulasi Pembiayaan Amanah", centerX, 84);
 
     ctx.strokeStyle = "#0A5C36";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(padding, 56);
-    ctx.lineTo(padding + width, 56);
+    ctx.moveTo(padding, 96);
+    ctx.lineTo(padding + width, 96);
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#2C2C2A";
     ctx.font = "11.5px Arial, sans-serif";
-    ctx.fillText(`Nama Motor: ${namaMotor || "-"}`, padding, 76);
+    ctx.fillText(`Nama Motor: ${namaMotor || "-"}`, padding, 116);
     ctx.fillText(
       `Harga OTR: ${formatRupiah(otrNum)}   •   Uang Pinjaman: ${formatRupiah(result.uangPinjaman)}`,
       padding,
-      94
+      134
     );
     ctx.fillText(
       `Tanggal Simulasi Cetak: ${new Date().toLocaleString("id-ID", {
@@ -387,7 +400,7 @@ export default function App() {
         timeStyle: "short",
       })}`,
       padding,
-      112
+      152
     );
 
     let y = headerH;
@@ -451,6 +464,11 @@ export default function App() {
             src={DANANTARA_LOGO}
             alt="Logo Danantara Indonesia"
             style={{ height: 26, width: "auto", background: "#fff", borderRadius: 4, padding: "3px 6px" }}
+          />
+          <img
+            src={KK_LOGO}
+            alt="Logo KK"
+            style={{ height: 32, width: "auto", background: "#fff", borderRadius: 4, padding: "2px 6px" }}
           />
           <img
             src={PEGADAIAN_LOGO}

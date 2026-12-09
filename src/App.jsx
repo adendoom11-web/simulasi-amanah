@@ -61,6 +61,73 @@ const SIMULASI_TABLE_ROWS = [
   { key: "angsuran", label: "Angsuran / Bulan", highlight: true },
 ];
 
+const MOTOR_PRESET_GROUPS = [
+  {
+    group: "S7 Fast Charging",
+    items: [
+      { id: "s7-fc-sla-25", nama: "S7 Fast Charging - SLA 72V 25 Ah", otr: 15450000 },
+      { id: "s7-fc-li-20", nama: "S7 Fast Charging - Li 72V 20 Ah", otr: 18200000 },
+      { id: "s7-fc-li-30", nama: "S7 Fast Charging - Li 72V 30 Ah", otr: 20500000 },
+    ],
+  },
+  {
+    group: "Lady 7 Fast Charging",
+    items: [
+      { id: "lady7-fc-sla-25", nama: "Lady 7 Fast Charging - SLA 72V 25 Ah", otr: 16250000 },
+      { id: "lady7-fc-li-20", nama: "Lady 7 Fast Charging - Li 72V 20 Ah", otr: 19000000 },
+      { id: "lady7-fc-li-30", nama: "Lady 7 Fast Charging - Li 72V 30 Ah", otr: 21300000 },
+    ],
+  },
+  {
+    group: "Lady 7 Lama Non Fast Ch",
+    items: [
+      { id: "lady7-lama-sla-25", nama: "Lady 7 Lama Non Fast Ch - SLA 72V 25 Ah", otr: 15700000 },
+      { id: "lady7-lama-li-20", nama: "Lady 7 Lama Non Fast Ch - Li 72V 20 Ah", otr: 18450000 },
+      { id: "lady7-lama-li-30", nama: "Lady 7 Lama Non Fast Ch - Li 72V 30 Ah", otr: 20670000 },
+    ],
+  },
+  {
+    group: "Raja Ojol Fast Charging",
+    items: [
+      { id: "raja-ojol-li-30", nama: "Raja Ojol Fast Charging - Li 72V 30 Ah", otr: 21500000 },
+      { id: "raja-ojol-li-50", nama: "Raja Ojol Fast Charging - Li 72V 50 Ah", otr: 24700000 },
+      { id: "raja-ojol-li-60", nama: "Raja Ojol Fast Charging - Li 73V 60 Ah", otr: 26600000 },
+    ],
+  },
+  {
+    group: "Unity Lama Non Fast Ch",
+    items: [
+      { id: "unity-lama-sla-25", nama: "Unity Lama non Fast Ch - SLA 72V 25 Ah", otr: 14250000 },
+      { id: "unity-lama-li-20", nama: "Unity Lama non Fast Ch - Li 72V 20 Ah", otr: 16980000 },
+    ],
+  },
+  {
+    group: "Cuttie Fast Charging",
+    items: [
+      { id: "cuttie-fc-li-30", nama: "Cuttie Fast Charging - Li 72V 30 Ah", otr: 23750000 },
+      { id: "cuttie-fc-li-40", nama: "Cuttie Fast Charging - Li 72V 40 Ah", otr: 25400000 },
+    ],
+  },
+  {
+    group: "Q Mac Fast Charging",
+    items: [
+      { id: "qmac-fc-li-30", nama: "Q Mac Fast Charging - Li 72V 30 Ah", otr: 26400000 },
+      { id: "qmac-fc-li-40", nama: "Q Mac Fast Charging - Li 72V 40 Ah", otr: 27500000 },
+    ],
+  },
+  {
+    group: "Krozz Fast Charging",
+    items: [
+      { id: "krozz-fc-li-30", nama: "Krozz Fast Charging - Li 72V 30 Ah", otr: 43600000 },
+      { id: "krozz-fc-li-40", nama: "Krozz Fast Charging - Li 72V 40 Ah", otr: 45600000 },
+    ],
+  },
+];
+
+const MOTOR_PRESET_MAP = Object.fromEntries(
+  MOTOR_PRESET_GROUPS.flatMap((g) => g.items.map((item) => [item.id, item]))
+);
+
 function computeSimulasiEksternal(hargaOtr, uangPinjamanInput) {
   const otr = Number(hargaOtr) || 0;
   const uangPinjaman = Number(uangPinjamanInput) || 0;
@@ -169,7 +236,7 @@ const APP_CSS = `
   html, body, #root { margin: 0; min-height: 100%; width: 100%; }
   body { overflow-x: hidden; background: #F8F9FA; }
   .amanah-app { min-height: 100vh; min-height: 100dvh; }
-  .amanah-app button, .amanah-app input { -webkit-tap-highlight-color: transparent; }
+  .amanah-app button, .amanah-app input, .amanah-app select { -webkit-tap-highlight-color: transparent; }
   .amanah-header-logos { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .amanah-content { max-width: 980px; margin: 0 auto; padding: 28px 24px 60px; }
   .simulator-panel { width: 100%; }
@@ -202,7 +269,7 @@ const APP_CSS = `
     }
     .simulator-input-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
     .simulator-input-grid > div { grid-column: auto !important; }
-    .simulator-data-card input { font-size: 16px !important; min-height: 46px; }
+    .simulator-data-card input, .simulator-data-card select { font-size: 16px !important; min-height: 46px; }
     .simulator-metrics { grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-top: 12px !important; }
     .simulator-metrics > div { min-width: 0; padding: 12px !important; }
     .simulator-metrics > div > div:last-child { font-size: 14px !important; word-break: break-word; }
@@ -219,6 +286,7 @@ const APP_CSS = `
 `;
 
 export default function App() {
+  const [selectedMotorId, setSelectedMotorId] = useState("");
   const [namaMotor, setNamaMotor] = useState("");
   const [hargaOtr, setHargaOtr] = useState("");
   const [uangPinjamanInput, setUangPinjamanInput] = useState("");
@@ -230,7 +298,17 @@ export default function App() {
     [otrNum, uangPinjamanInput]
   );
 
+  const handleSelectMotor = (motorId) => {
+    setSelectedMotorId(motorId);
+    const preset = MOTOR_PRESET_MAP[motorId];
+    if (!preset) return;
+    setNamaMotor(preset.nama);
+    setHargaOtr(String(preset.otr));
+    setUangPinjamanInput(String(suggestedUP90(preset.otr)));
+  };
+
   const handleReset = () => {
+    setSelectedMotorId("");
     setNamaMotor("");
     setHargaOtr("");
     setUangPinjamanInput("");
@@ -486,12 +564,40 @@ export default function App() {
               style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}
             >
               <div style={{ gridColumn: "span 2" }}>
+                <label style={simLabelStyle}>Pilih Motor (Otomatis Isi Nama, Harga OTR &amp; Uang Pinjaman)</label>
+                <select
+                  style={{
+                    ...simFieldStyle,
+                    background: "#EEF6F0",
+                    border: "1px solid #9FC7B3",
+                    cursor: "pointer",
+                    fontWeight: 600,
+                  }}
+                  value={selectedMotorId}
+                  onChange={(e) => handleSelectMotor(e.target.value)}
+                >
+                  <option value="">-- Pilih tipe motor dari katalog (atau ketik manual di bawah) --</option>
+                  {MOTOR_PRESET_GROUPS.map((group) => (
+                    <optgroup key={group.group} label={group.group}>
+                      {group.items.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.nama} — {formatRupiah(item.otr)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+              <div style={{ gridColumn: "span 2" }}>
                 <label style={simLabelStyle}>Nama Motor</label>
                 <input
                   style={simFieldStyle}
                   value={namaMotor}
-                  onChange={(e) => setNamaMotor(e.target.value)}
-                  placeholder="Contoh: BEAT SPORTY DELUXE"
+                  onChange={(e) => {
+                    setSelectedMotorId("");
+                    setNamaMotor(e.target.value);
+                  }}
+                  placeholder="Contoh: S7 Fast Charging - SLA 72V 25 Ah"
                 />
               </div>
               <div>
@@ -501,8 +607,11 @@ export default function App() {
                   inputMode="numeric"
                   style={simFieldStyle}
                   value={formatRupiahInput(hargaOtr)}
-                  onChange={(e) => setHargaOtr(parseRupiahInput(e.target.value))}
-                  placeholder="Contoh: Rp 58.500.000"
+                  onChange={(e) => {
+                    setSelectedMotorId("");
+                    setHargaOtr(parseRupiahInput(e.target.value));
+                  }}
+                  placeholder="Contoh: Rp 15.450.000"
                 />
               </div>
               <div>
@@ -513,7 +622,7 @@ export default function App() {
                   style={simFieldStyle}
                   value={formatRupiahInput(uangPinjamanInput)}
                   onChange={(e) => setUangPinjamanInput(parseRupiahInput(e.target.value))}
-                  placeholder="Contoh: Rp 52.650.000"
+                  placeholder="Contoh: Rp 13.900.000"
                 />
                 <div
                   style={{

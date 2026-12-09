@@ -3,6 +3,7 @@
 Aplikasi mandiri kalkulator simulasi pembiayaan kendaraan **Amanah (Nasabah Eksternal)** — Pegadaian Syariah Cabang Daan Mogot.
 
 ## Fitur
+- Pilihan **katalog motor otomatis** (20 varian motor listrik dengan Harga OTR & saran Uang Pinjaman otomatis, tetap bisa diubah manual).
 - Perhitungan otomatis untuk tenor **12, 18, 24, dan 36 bulan** (TLO, IJK Eksternal, Administrasi, Warmeking/Fidusia, Total DP & Admin, dan Angsuran per Bulan).
 - Format input nominal otomatis dalam Rupiah (`Rp ...`) serta tombol saran otomatis DP 10%.
 - **Ekspor Gambar Nasabah (PNG)** ringkasan simulasi pembiayaan.

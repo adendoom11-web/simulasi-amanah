@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Download, Printer, FileDown } from "lucide-react";
+import { Download } from "lucide-react";
 import { DANANTARA_LOGO, PEGADAIAN_LOGO } from "./logos";
 
 const loadImage = (src) =>
@@ -10,17 +10,6 @@ const loadImage = (src) =>
     img.onerror = () => resolve(null);
     img.src = src;
   });
-
-function todayStr() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function escapeHtml(s) {
-  return String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
-  );
-}
 
 function formatRupiah(n) {
   if (n === null || n === undefined || isNaN(n)) return "-";
@@ -106,94 +95,6 @@ function suggestedUP90(hargaOtr) {
   const otr = Number(hargaOtr) || 0;
   const alt90 = otr - otr * 0.1;
   return Math.floor(alt90 / 100000) * 100000;
-}
-
-function downloadCanvasAsPdf(canvas, filename) {
-  const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
-  const base64 = dataUrl.split(",")[1];
-  const binStr = atob(base64);
-  const imgBytes = new Uint8Array(binStr.length);
-  for (let i = 0; i < binStr.length; i++) {
-    imgBytes[i] = binStr.charCodeAt(i);
-  }
-
-  const imgW = canvas.width;
-  const imgH = canvas.height;
-  const pdfW = 595.28; // Lebar standar A4 (pt)
-  const pdfH = Number(((pdfW * imgH) / imgW).toFixed(2));
-
-  const encoder = new TextEncoder();
-  const chunks = [];
-  const offsets = [];
-  let currentOffset = 0;
-
-  const pushStr = (str) => {
-    const bytes = encoder.encode(str);
-    chunks.push(bytes);
-    currentOffset += bytes.length;
-  };
-  const pushBytes = (bytes) => {
-    chunks.push(bytes);
-    currentOffset += bytes.length;
-  };
-  const startObj = (id) => {
-    offsets[id] = currentOffset;
-    pushStr(`${id} 0 obj\n`);
-  };
-  const endObj = () => {
-    pushStr("endobj\n");
-  };
-
-  pushStr("%PDF-1.4\n");
-
-  startObj(1);
-  pushStr("<< /Type /Catalog /Pages 2 0 R >>\n");
-  endObj();
-
-  startObj(2);
-  pushStr("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n");
-  endObj();
-
-  startObj(3);
-  pushStr(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW} ${pdfH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\n`
-  );
-  endObj();
-
-  startObj(4);
-  pushStr(
-    `<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
-  );
-  pushBytes(imgBytes);
-  pushStr("\nendstream\n");
-  endObj();
-
-  const contentStr = `q\n${pdfW} 0 0 ${pdfH} 0 0 cm\n/Im0 Do\nQ\n`;
-  const contentBytes = encoder.encode(contentStr);
-  startObj(5);
-  pushStr(`<< /Length ${contentBytes.length} >>\nstream\n`);
-  pushBytes(contentBytes);
-  pushStr("\nendstream\n");
-  endObj();
-
-  const xrefOffset = currentOffset;
-  pushStr("xref\n0 6\n0000000000 65535 f \n");
-  for (let i = 1; i <= 5; i++) {
-    const off = String(offsets[i]).padStart(10, "0");
-    pushStr(`${off} 00000 n \n`);
-  }
-
-  pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
-
-  const blob = new Blob(chunks, { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 const simLabelStyle = {
@@ -453,242 +354,6 @@ export default function App() {
     }.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
-  };
-
-  const handleDownloadPdf = () => {
-    const rowsHtml = result.perTenor
-      .map(
-        (r) => `
-      <tr>
-        <td style="padding:8px 10px;border-bottom:1px solid #F1EFE8;">${r.tenor} bulan</td>
-        <td style="padding:8px 10px;border-bottom:1px solid #F1EFE8;">${formatRupiah(r.totalDpAdmin)}</td>
-        <td style="padding:8px 10px;border-bottom:1px solid #F1EFE8;font-weight:700;color:#0A5C36;">${formatRupiah(
-          r.angsuran
-        )}</td>
-      </tr>`
-      )
-      .join("");
-
-    const html = `<!doctype html>
-<html lang="id"><head><meta charset="utf-8" /><title>Simulasi Amanah Eksternal - Pegadaian Syariah Daan Mogot</title>
-<style>
-  @page { margin: 20mm 16mm; }
-  body { font-family: Arial, Helvetica, sans-serif; color: #2C2C2A; margin: 0; padding: 24px; }
-  h1 { color: #0A5C36; font-size: 18px; margin: 0; }
-  .sub { color: #5F5E5A; font-size: 12px; margin-bottom: 4px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
-  th { text-align: left; padding: 8px 10px; background: #F8F9FA; color: #5F5E5A; border-bottom: 1px solid #E5E3DA; }
-  .note { margin-top: 16px; font-size: 11px; color: #888780; }
-</style></head>
-<body>
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0A5C36; padding-bottom: 12px; margin-bottom: 14px;">
-    <div style="width: 120px; display: flex; justify-content: flex-start; align-items: center;">
-      <img src="${DANANTARA_LOGO}" alt="Logo Danantara Indonesia" style="height: 30px; width: auto; object-fit: contain;" />
-    </div>
-    <div style="flex: 1; text-align: center; padding: 0 10px;">
-      <h1 style="color: #0A5C36; font-size: 18px; margin: 0; font-weight: 700; letter-spacing: 0.3px;">PEGADAIAN SYARIAH DAAN MOGOT</h1>
-      <div class="sub" style="margin-top: 3px; font-weight: 500;">Ringkasan Simulasi Pembiayaan Amanah (Nasabah Eksternal)</div>
-    </div>
-    <div style="width: 120px; display: flex; justify-content: flex-end; align-items: center;">
-      <img src="${PEGADAIAN_LOGO}" alt="Logo Pegadaian Syariah" style="height: 38px; width: auto; object-fit: contain;" />
-    </div>
-  </div>
-  <div class="sub">Nama Motor: ${escapeHtml(namaMotor || "-")}</div>
-  <div class="sub">Harga Motor / OTR: ${formatRupiah(otrNum)}</div>
-  <div class="sub">Uang Pinjaman: ${formatRupiah(result.uangPinjaman)}</div>
-  <div class="sub">Tanggal Simulasi Cetak: ${new Date().toLocaleString("id-ID", {
-    dateStyle: "long",
-    timeStyle: "short",
-  })}</div>
-  <table>
-    <tr><th>Tenor</th><th>Total DP &amp; Admin</th><th>Angsuran / Bulan</th></tr>
-    ${rowsHtml}
-  </table>
-  <div class="note">Catatan: rincian ini bersifat simulasi dan dapat berubah mengikuti ketentuan tarif/approval yang berlaku di Pegadaian Syariah.</div>
-</body></html>`;
-
-    const win = window.open("", "_blank");
-    if (!win) {
-      alert("Popup diblokir browser. Izinkan popup untuk situs ini agar bisa mengunduh.");
-      return;
-    }
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-    win.onload = () => {
-      win.focus();
-      win.print();
-    };
-    setTimeout(() => {
-      win.focus();
-      win.print();
-    }, 400);
-  };
-
-  const handleDownloadInternalPdf = async () => {
-    const [logoDanantara, logoPegadaian] = await Promise.all([
-      loadImage(DANANTARA_LOGO),
-      loadImage(PEGADAIAN_LOGO),
-    ]);
-
-    const tenorCount = result.perTenor.length;
-    const labelW = 240;
-    const colW = 115;
-    const padding = 28;
-    const rowH = 28;
-    const width = Math.max(labelW + colW * tenorCount, 680);
-    const canvasWidth = width + padding * 2;
-
-    const paramPairs = [
-      ["Kategori Nasabah", "Nasabah Eksternal"],
-      ["Nama Kendaraan / Motor", namaMotor || "-"],
-      ["Harga Motor / OTR", formatRupiah(otrNum)],
-      ["Uang Pinjaman (UP)", formatRupiah(result.uangPinjaman)],
-      ["DP Kendaraan", formatRupiah(result.dpKendaraan)],
-      ["Rasio UP / OTR", `${result.rasio.toFixed(2)}%`],
-      ["Tarif Sewa Modal", `${(SIMULASI_SEWA_MODAL_EKSTERNAL * 100).toFixed(3)}% / Bulan`],
-      ["Diskon Ujrah", `${(result.diskonUjrah * 100).toFixed(2)}%`],
-      [`Biaya ${result.notarisInfo.jenis}`, formatRupiah(result.notarisInfo.biaya)],
-      [
-        "Tanggal Simulasi Cetak",
-        new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }),
-      ],
-    ];
-    const paramRowCount = Math.ceil(paramPairs.length / 2);
-    const paramBoxH = paramRowCount * 22 + 16;
-
-    const canvasHeight =
-      70 + 26 + paramBoxH + 30 + 28 + SIMULASI_TABLE_ROWS.length * rowH + 56;
-    const canvas = document.createElement("canvas");
-    const scale = 2.5;
-    canvas.width = canvasWidth * scale;
-    canvas.height = canvasHeight * scale;
-    const ctx = canvas.getContext("2d");
-    ctx.scale(scale, scale);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-    if (logoDanantara) {
-      const dH = 26;
-      const dRatio =
-        logoDanantara.naturalWidth && logoDanantara.naturalHeight
-          ? logoDanantara.naturalWidth / logoDanantara.naturalHeight
-          : 3.78;
-      ctx.drawImage(logoDanantara, padding, 18, dH * dRatio, dH);
-    }
-    if (logoPegadaian) {
-      const pH = 34;
-      const pRatio =
-        logoPegadaian.naturalWidth && logoPegadaian.naturalHeight
-          ? logoPegadaian.naturalWidth / logoPegadaian.naturalHeight
-          : 1.88;
-      const pW = pH * pRatio;
-      ctx.drawImage(logoPegadaian, padding + width - pW, 14, pW, pH);
-    }
-
-    ctx.textAlign = "center";
-    const centerX = padding + width / 2;
-    ctx.fillStyle = "#0A5C36";
-    ctx.font = "bold 15px Arial, sans-serif";
-    ctx.fillText("PEGADAIAN SYARIAH DAAN MOGOT", centerX, 28);
-    ctx.fillStyle = "#2C2C2A";
-    ctx.font = "bold 11.5px Arial, sans-serif";
-    ctx.fillText("DOKUMEN INTERNAL — DATA LENGKAP SIMULASI PEMBIAYAAN AMANAH", centerX, 45);
-
-    ctx.strokeStyle = "#0A5C36";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padding, 58);
-    ctx.lineTo(padding + width, 58);
-    ctx.stroke();
-
-    let y = 76;
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#B5872B";
-    ctx.font = "bold 11px Arial, sans-serif";
-    ctx.fillText("1. DATA KENDARAAN & PARAMETER PERHITUNGAN", padding, y);
-    y += 8;
-
-    ctx.fillStyle = "#F8F9FA";
-    ctx.fillRect(padding, y, width, paramBoxH);
-    ctx.strokeStyle = "#E5E3DA";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(padding, y, width, paramBoxH);
-
-    const halfW = width / 2;
-    for (let i = 0; i < paramPairs.length; i++) {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const px = padding + 12 + col * halfW;
-      const py = y + 20 + row * 22;
-      ctx.fillStyle = "#5F5E5A";
-      ctx.font = "11px Arial, sans-serif";
-      ctx.fillText(`${paramPairs[i][0]}:`, px, py);
-      ctx.fillStyle = "#16302C";
-      ctx.font = "bold 11px Arial, sans-serif";
-      ctx.fillText(String(paramPairs[i][1]), px + 145, py);
-    }
-    y += paramBoxH + 22;
-
-    ctx.fillStyle = "#B5872B";
-    ctx.font = "bold 11px Arial, sans-serif";
-    ctx.fillText("2. MATRIKS LENGKAP KOMPONEN BIAYA & ANGSURAN PER TENOR", padding, y);
-    y += 8;
-
-    const tableStartY = y;
-    ctx.fillStyle = "#F8F9FA";
-    ctx.fillRect(padding, y, width, 28);
-    ctx.fillStyle = "#3d3d3a";
-    ctx.font = "bold 11px Arial, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("Komponen Simulasi / Tenor", padding + 10, y + 18);
-    ctx.textAlign = "right";
-    result.perTenor.forEach((r, i) => {
-      ctx.fillText(`${r.tenor} Bulan`, padding + labelW + colW * (i + 1) - 10, y + 18);
-    });
-    y += 28;
-
-    SIMULASI_TABLE_ROWS.forEach((row) => {
-      if (row.highlight) {
-        ctx.fillStyle = "#EEF6F0";
-        ctx.fillRect(padding, y, width, rowH);
-      } else if (row.total) {
-        ctx.fillStyle = "#F6F3EA";
-        ctx.fillRect(padding, y, width, rowH);
-      }
-      ctx.strokeStyle = "#E5E3DA";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padding, y + rowH);
-      ctx.lineTo(padding + width, y + rowH);
-      ctx.stroke();
-
-      ctx.fillStyle = row.highlight ? "#0A5C36" : row.total ? "#123530" : "#2C2C2A";
-      ctx.font = `${row.highlight || row.total ? "bold " : ""}11px Arial, sans-serif`;
-      ctx.textAlign = "left";
-      ctx.fillText(row.label, padding + 10, y + 18);
-      ctx.textAlign = "right";
-      result.perTenor.forEach((r, i) => {
-        ctx.fillText(formatRupiah(r[row.key]), padding + labelW + colW * (i + 1) - 10, y + 18);
-      });
-      y += rowH;
-    });
-
-    ctx.strokeStyle = "#DCD4C0";
-    ctx.strokeRect(padding, tableStartY, width, 28 + SIMULASI_TABLE_ROWS.length * rowH);
-
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#6F837D";
-    ctx.font = "10px Arial, sans-serif";
-    ctx.fillText(
-      "Dokumen Internal Pegadaian Syariah Daan Mogot — Berisi data lengkap parameter dan matriks simulasi pembiayaan Amanah Eksternal.",
-      padding,
-      y + 22
-    );
-
-    const slug = namaMotor ? namaMotor.replace(/\s+/g, "-").toLowerCase() : "produk";
-    downloadCanvasAsPdf(canvas, `pdf-internal-amanah-eksternal-${slug}-${todayStr()}.pdf`);
   };
 
   return (
@@ -990,7 +655,7 @@ export default function App() {
             >
               <button
                 type="button"
-                onClick={handleDownloadPdf}
+                onClick={handleDownloadPng}
                 style={{
                   fontFamily: "'Helvetica Neue', Arial, sans-serif",
                   fontSize: 13.5,
@@ -1006,47 +671,7 @@ export default function App() {
                   gap: 6,
                 }}
               >
-                <Printer size={16} /> Cetak Ringkasan untuk Nasabah
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadPng}
-                style={{
-                  fontFamily: "'Helvetica Neue', Arial, sans-serif",
-                  fontSize: 13.5,
-                  fontWeight: 600,
-                  padding: "10px 18px",
-                  borderRadius: 6,
-                  border: "1px solid #DCD4C0",
-                  background: "#fff",
-                  color: "#16302C",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                <Download size={16} /> Ekspor Gambar (PNG)
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadInternalPdf}
-                style={{
-                  fontFamily: "'Helvetica Neue', Arial, sans-serif",
-                  fontSize: 13.5,
-                  fontWeight: 600,
-                  padding: "10px 18px",
-                  borderRadius: 6,
-                  border: "1px solid #B5872B",
-                  background: "#FDF8EE",
-                  color: "#7A5813",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                <FileDown size={16} /> PDF Internal
+                <Download size={16} /> Ekspor Gambar Nasabah (PNG)
               </button>
             </div>
           </div>

@@ -5,7 +5,7 @@ Aplikasi mandiri kalkulator simulasi pembiayaan kendaraan **Amanah (Nasabah Ekst
 ## Fitur
 - Perhitungan otomatis untuk tenor **12, 18, 24, dan 36 bulan** (TLO, IJK Eksternal, Administrasi, Warmeking/Fidusia, Total DP & Admin, dan Angsuran per Bulan).
 - Format input nominal otomatis dalam Rupiah (`Rp ...`) serta tombol saran otomatis DP 10%.
-- **Cetak Ringkasan untuk Nasabah**, **Ekspor Gambar (PNG)**, dan **PDF Internal** (langsung unduh file `.pdf` lengkap).
+- **Ekspor Gambar Nasabah (PNG)** ringkasan simulasi pembiayaan.
 - Responsif untuk desktop maupun HP.
 
 ## Cara Menjalankan Secara Lokal

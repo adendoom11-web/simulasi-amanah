@@ -427,7 +427,7 @@ export default function App() {
     );
 
     const link = document.createElement("a");
-    link.download = `simulasi-amanah-eksternal-${
+    link.download = `simulasi-amanah-${
       namaMotor ? namaMotor.replace(/\s+/g, "-").toLowerCase() : "produk"
     }.png`;
     link.href = canvas.toDataURL("image/png");
@@ -461,7 +461,7 @@ export default function App() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
           <div>
             <div className="amanah-header-title" style={{ fontSize: 17, fontWeight: 700 }}>
-              Simulasi Pembiayaan Amanah — Nasabah Eksternal
+              Simulasi Pembiayaan Amanah
             </div>
             <div className="amanah-header-subtitle" style={{ fontSize: 12, color: "#C9E4D6" }}>
               Pegadaian Syariah Cabang Daan Mogot
@@ -490,20 +490,6 @@ export default function App() {
                 <span style={{ fontSize: 27, fontWeight: 700, color: "#123530", letterSpacing: 0.2 }}>
                   Simulasi Amanah
                 </span>
-                <span
-                  style={{
-                    fontFamily: "'Helvetica Neue', Arial, sans-serif",
-                    background: "#E8F5E9",
-                    color: "#1B5E20",
-                    fontSize: 11.5,
-                    fontWeight: 600,
-                    padding: "4px 10px",
-                    borderRadius: 999,
-                    border: "1px solid #C8E6C9",
-                  }}
-                >
-                  Nasabah Eksternal
-                </span>
               </div>
               <div
                 style={{
@@ -513,7 +499,7 @@ export default function App() {
                   marginTop: 2,
                 }}
               >
-                Kalkulator simulasi pembiayaan motor (Tarif Nasabah Eksternal)
+                Kalkulator simulasi pembiayaan motor
               </div>
             </div>
 

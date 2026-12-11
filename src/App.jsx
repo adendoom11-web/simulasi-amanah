@@ -436,9 +436,8 @@ export default function App() {
       134
     );
     ctx.fillText(
-      `Tanggal Simulasi Cetak: ${new Date().toLocaleString("id-ID", {
+      `Tanggal: ${new Date().toLocaleDateString("id-ID", {
         dateStyle: "long",
-        timeStyle: "short",
       })}`,
       padding,
       152

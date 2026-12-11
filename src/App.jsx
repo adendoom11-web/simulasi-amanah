@@ -816,16 +816,7 @@ export default function App() {
               padding: 22,
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 10,
-                flexWrap: "wrap",
-                marginBottom: 16,
-              }}
-            >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <div
                 style={{
                   fontSize: 12,
@@ -838,20 +829,6 @@ export default function App() {
               >
                 Simulasi Angsuran per Tenor
               </div>
-              <span
-                style={{
-                  fontFamily: "'Helvetica Neue', Arial, sans-serif",
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                  color: "#0A5C36",
-                  background: "#EEF6F0",
-                  border: "1px solid #C8E6C9",
-                  borderRadius: 999,
-                  padding: "3px 10px",
-                }}
-              >
-                {selectedWilayah.label} • TLO {selectedWilayah.tloLabel}
-              </span>
             </div>
             <div className="simulator-table-wrap">
               <table

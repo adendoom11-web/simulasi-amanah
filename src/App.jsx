@@ -87,9 +87,10 @@ function lookupNotarisFidusia(uangPinjaman) {
 }
 
 const SIMULASI_TABLE_ROWS = [
+  { key: "dpKendaraan", label: "DP Kendaraan" },
   { key: "biayaProses", label: "Biaya Proses" },
   { key: "administrasi", label: "Administrasi" },
-  { key: "totalDpAdmin", label: "Total DP dan Admin", total: true },
+  { key: "totalDpAdmin", label: "Total DP", total: true },
   { key: "angsuran", label: "Angsuran / Bulan", highlight: true },
 ];
 
@@ -180,6 +181,7 @@ function computeSimulasiEksternal(hargaOtr, uangPinjamanInput, wilayahId = DEFAU
     const angsuran = Math.ceil(angsuranRaw / 1000) * 1000;
     return {
       tenor,
+      dpKendaraan,
       tlo,
       ijk,
       biayaProses,
@@ -217,34 +219,6 @@ const simFieldStyle = {
   fontSize: 15,
   color: "#16302C",
   boxSizing: "border-box",
-};
-
-const simDpSummaryStyle = {
-  background: "#EEF6F0",
-  border: "1px solid #C8E6C9",
-  borderRadius: 8,
-  padding: "14px 18px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 12,
-  flexWrap: "wrap",
-  marginTop: 18,
-};
-
-const simMetricKStyle = {
-  fontFamily: "'Helvetica Neue', Arial, sans-serif",
-  fontSize: 11.5,
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: 0.6,
-  color: "#1F4D43",
-};
-
-const simMetricVStyle = {
-  fontSize: 20,
-  fontWeight: 700,
-  color: "#0A5C36",
 };
 
 function simThStyle(align) {
@@ -311,8 +285,6 @@ const APP_CSS = `
     .simulator-input-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
     .simulator-input-grid > div { grid-column: auto !important; }
     .simulator-data-card input, .simulator-data-card select { font-size: 16px !important; min-height: 46px; }
-    .simulator-dp-summary { margin-top: 14px !important; padding: 12px 14px !important; }
-    .simulator-dp-summary-val { font-size: 17px !important; }
     .simulator-table-wrap table { min-width: 540px; font-size: 12px !important; }
     .simulator-actions { flex-direction: column !important; }
     .simulator-actions button { width: 100%; justify-content: center; min-height: 46px; border-radius: 9px !important; }
@@ -448,7 +420,7 @@ export default function App() {
     ctx.fillRect(padding, y, width, 28);
     ctx.fillStyle = "#3d3d3a";
     ctx.font = "bold 11px Arial, sans-serif";
-    const cols = ["Tenor", "Total DP & Admin", "Angsuran/Bulan"];
+    const cols = ["Tenor", "Total DP", "Angsuran/Bulan"];
     const colW = width / 3;
     cols.forEach((c, i) => ctx.fillText(c, padding + i * colW + 8, y + 18));
     y += 28;
@@ -736,25 +708,6 @@ export default function App() {
                     Gunakan saran
                   </button>
                 </div>
-              </div>
-            </div>
-
-            <div className="simulator-dp-summary" style={simDpSummaryStyle}>
-              <div>
-                <div style={simMetricKStyle}>DP Kendaraan</div>
-                <div
-                  style={{
-                    fontFamily: "'Helvetica Neue', Arial, sans-serif",
-                    fontSize: 11.5,
-                    color: "#3F5A54",
-                    marginTop: 2,
-                  }}
-                >
-                  Selisih Harga OTR − Uang Pinjaman
-                </div>
-              </div>
-              <div className="simulator-dp-summary-val" style={simMetricVStyle}>
-                {formatRupiah(result.dpKendaraan)}
               </div>
             </div>
           </div>

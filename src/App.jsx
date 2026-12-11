@@ -867,7 +867,7 @@ export default function App() {
                   gap: 6,
                 }}
               >
-                <Download size={16} /> Ekspor Gambar Nasabah (PNG)
+                <Download size={16} /> Download
               </button>
             </div>
           </div>

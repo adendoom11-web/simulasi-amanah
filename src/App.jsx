@@ -87,10 +87,8 @@ function lookupNotarisFidusia(uangPinjaman) {
 }
 
 const SIMULASI_TABLE_ROWS = [
-  { key: "tlo", label: "TLO (Harga OTR)" },
-  { key: "ijk", label: "IJK (Uang Pinjaman)" },
+  { key: "biayaProses", label: "Biaya Proses" },
   { key: "administrasi", label: "Administrasi" },
-  { key: "notaris", label: "Notaris/Fidusia" },
   { key: "totalDpAdmin", label: "Total DP dan Admin", total: true },
   { key: "angsuran", label: "Angsuran / Bulan", highlight: true },
 ];
@@ -175,7 +173,8 @@ function computeSimulasiEksternal(hargaOtr, uangPinjamanInput, wilayahId = DEFAU
   const perTenor = SIMULASI_TENORS.map((tenor) => {
     const tlo = otr * wilayah.tloRate * SIMULASI_TLO_MULTIPLIER[tenor];
     const ijk = uangPinjaman * SIMULASI_IJK_RATE_EKSTERNAL[tenor];
-    const totalDpAdmin = dpKendaraan + tlo + ijk + SIMULASI_ADMINISTRASI + notarisInfo.biaya;
+    const biayaProses = tlo + ijk + notarisInfo.biaya;
+    const totalDpAdmin = dpKendaraan + biayaProses + SIMULASI_ADMINISTRASI;
     const angsuranRaw =
       (tenor ? uangPinjaman / tenor : 0) + otr * SIMULASI_SEWA_MODAL_EKSTERNAL * (1 - diskonUjrah);
     const angsuran = Math.ceil(angsuranRaw / 1000) * 1000;
@@ -183,6 +182,7 @@ function computeSimulasiEksternal(hargaOtr, uangPinjamanInput, wilayahId = DEFAU
       tenor,
       tlo,
       ijk,
+      biayaProses,
       administrasi: SIMULASI_ADMINISTRASI,
       notaris: notarisInfo.biaya,
       totalDpAdmin,

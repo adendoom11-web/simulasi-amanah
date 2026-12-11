@@ -283,7 +283,6 @@ const APP_CSS = `
   .simulator-panel { width: 100%; }
   .simulator-header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .simulator-data-card, .simulator-result-card { overflow: hidden; }
-  .simulator-wilayah-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .simulator-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .simulator-table-wrap table { min-width: 580px; }
 
@@ -311,7 +310,6 @@ const APP_CSS = `
     }
     .simulator-input-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
     .simulator-input-grid > div { grid-column: auto !important; }
-    .simulator-wilayah-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
     .simulator-data-card input, .simulator-data-card select { font-size: 16px !important; min-height: 46px; }
     .simulator-dp-summary { margin-top: 14px !important; padding: 12px 14px !important; }
     .simulator-dp-summary-val { font-size: 17px !important; }
@@ -611,69 +609,24 @@ export default function App() {
               style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}
             >
               <div style={{ gridColumn: "span 2" }}>
-                <label style={simLabelStyle}>Zonasi Tarif Wilayah (Tarif TLO)</label>
-                <div className="simulator-wilayah-grid">
-                  {WILAYAH_TLO_OPTIONS.map((w) => {
-                    const active = w.id === selectedWilayah.id;
-                    return (
-                      <button
-                        key={w.id}
-                        type="button"
-                        onClick={() => setWilayahId(w.id)}
-                        style={{
-                          textAlign: "left",
-                          padding: "10px 12px",
-                          borderRadius: 8,
-                          border: active ? "2px solid #0A5C36" : "1px solid #DCD4C0",
-                          background: active ? "#EEF6F0" : "#FAF9F5",
-                          cursor: "pointer",
-                          fontFamily: "'Helvetica Neue', Arial, sans-serif",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: 8,
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: 13.5,
-                              fontWeight: 700,
-                              color: active ? "#0A5C36" : "#16302C",
-                            }}
-                          >
-                            {w.label}
-                          </span>
-                          <span
-                            style={{
-                              fontSize: 11.5,
-                              fontWeight: 700,
-                              padding: "2px 7px",
-                              borderRadius: 999,
-                              background: active ? "#0A5C36" : "#E8E3D5",
-                              color: active ? "#fff" : "#3F5A54",
-                            }}
-                          >
-                            TLO {w.tloLabel}
-                          </span>
-                        </div>
-                        <div
-                          style={{
-                            fontSize: 11.5,
-                            color: "#3F5A54",
-                            marginTop: 4,
-                            lineHeight: 1.35,
-                          }}
-                        >
-                          {w.ringkas}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                <label style={simLabelStyle}>Pilih Wilayah</label>
+                <select
+                  style={{
+                    ...simFieldStyle,
+                    background: "#EEF6F0",
+                    border: "1px solid #9FC7B3",
+                    cursor: "pointer",
+                    fontWeight: 600,
+                  }}
+                  value={wilayahId}
+                  onChange={(e) => setWilayahId(e.target.value)}
+                >
+                  {WILAYAH_TLO_OPTIONS.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.label} — {w.ringkas}
+                    </option>
+                  ))}
+                </select>
                 <div
                   style={{
                     marginTop: 8,

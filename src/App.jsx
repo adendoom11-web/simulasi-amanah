@@ -29,7 +29,41 @@ function formatRupiahInput(val) {
 }
 
 const SIMULASI_TENORS = [12, 18, 24, 36];
-const SIMULASI_TLO_RATE = { 12: 0.018, 18: 0.0261, 24: 0.0342, 36: 0.0486 };
+const SIMULASI_TLO_MULTIPLIER = { 12: 1, 18: 1.45, 24: 1.9, 36: 2.7 };
+const WILAYAH_TLO_OPTIONS = [
+  {
+    id: "wilayah1",
+    label: "Wilayah 1",
+    tloRate: 0.0176,
+    tloLabel: "1,76%",
+    ringkas: "Sumatera & sekitarnya",
+    cakupan: "Sumatera dan kepulauan di sekitarnya",
+    nopol:
+      "BL (Aceh), BB / BK (Sumatera Utara), BA (Sumatera Barat), BM (Riau), BP (Kep. Riau), BH (Jambi), BD (Bengkulu), BG (Sumatera Selatan), BN (Bangka Belitung), BE (Lampung)",
+  },
+  {
+    id: "wilayah2",
+    label: "Wilayah 2",
+    tloRate: 0.018,
+    tloLabel: "1,80%",
+    ringkas: "DKI Jakarta, Jabar & Banten",
+    cakupan: "DKI Jakarta, Jawa Barat, dan Banten",
+    nopol:
+      "B (Jadetak), A (Banten), D (Bandung), E (Cirebon), F (Bogor), T (Purwakarta/Karawang), Z (Garut/Tasikmalaya)",
+  },
+  {
+    id: "wilayah3",
+    label: "Wilayah 3",
+    tloRate: 0.0067,
+    tloLabel: "0,67%",
+    ringkas: "Selain Wilayah 1 & 2",
+    cakupan: "Seluruh daerah selain Wilayah 1 dan Wilayah 2",
+    nopol:
+      "G, H, K, R, AA, AD (Jawa Tengah), AB (Yogyakarta), L, M, N, P, S, W, AE, AG (Jawa Timur), DK (Bali), DR, EA, DH, EB, ED (NTB & NTT), KB, DA, KH, KT, KU (Kalimantan), DB, DL, DM, DN, DT, DD, DC (Sulawesi), DE, DG, PA, PB (Maluku & Papua)",
+  },
+];
+const WILAYAH_TLO_MAP = Object.fromEntries(WILAYAH_TLO_OPTIONS.map((w) => [w.id, w]));
+const DEFAULT_WILAYAH_ID = "wilayah2";
 const SIMULASI_IJK_RATE_EKSTERNAL = { 12: 0.00766, 18: 0.00926, 24: 0.01301, 36: 0.0183 };
 const SIMULASI_ADMINISTRASI = 100000;
 const SIMULASI_SEWA_MODAL_EKSTERNAL = 0.0117;
@@ -128,9 +162,10 @@ const MOTOR_PRESET_MAP = Object.fromEntries(
   MOTOR_PRESET_GROUPS.flatMap((g) => g.items.map((item) => [item.id, item]))
 );
 
-function computeSimulasiEksternal(hargaOtr, uangPinjamanInput) {
+function computeSimulasiEksternal(hargaOtr, uangPinjamanInput, wilayahId = DEFAULT_WILAYAH_ID) {
   const otr = Number(hargaOtr) || 0;
   const uangPinjaman = Number(uangPinjamanInput) || 0;
+  const wilayah = WILAYAH_TLO_MAP[wilayahId] || WILAYAH_TLO_MAP[DEFAULT_WILAYAH_ID];
 
   const dpKendaraan = otr - uangPinjaman;
   const rasio = otr ? Math.round((uangPinjaman / otr) * 100 * 100) / 100 : 0;
@@ -138,7 +173,7 @@ function computeSimulasiEksternal(hargaOtr, uangPinjamanInput) {
   const notarisInfo = lookupNotarisFidusia(uangPinjaman);
 
   const perTenor = SIMULASI_TENORS.map((tenor) => {
-    const tlo = otr * SIMULASI_TLO_RATE[tenor];
+    const tlo = otr * wilayah.tloRate * SIMULASI_TLO_MULTIPLIER[tenor];
     const ijk = uangPinjaman * SIMULASI_IJK_RATE_EKSTERNAL[tenor];
     const totalDpAdmin = dpKendaraan + tlo + ijk + SIMULASI_ADMINISTRASI + notarisInfo.biaya;
     const angsuranRaw =
@@ -248,6 +283,7 @@ const APP_CSS = `
   .simulator-panel { width: 100%; }
   .simulator-header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .simulator-data-card, .simulator-result-card { overflow: hidden; }
+  .simulator-wilayah-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .simulator-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .simulator-table-wrap table { min-width: 580px; }
 
@@ -275,6 +311,7 @@ const APP_CSS = `
     }
     .simulator-input-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
     .simulator-input-grid > div { grid-column: auto !important; }
+    .simulator-wilayah-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
     .simulator-data-card input, .simulator-data-card select { font-size: 16px !important; min-height: 46px; }
     .simulator-dp-summary { margin-top: 14px !important; padding: 12px 14px !important; }
     .simulator-dp-summary-val { font-size: 17px !important; }
@@ -290,16 +327,18 @@ const APP_CSS = `
 `;
 
 export default function App() {
+  const [wilayahId, setWilayahId] = useState(DEFAULT_WILAYAH_ID);
   const [selectedMotorId, setSelectedMotorId] = useState("");
   const [namaMotor, setNamaMotor] = useState("");
   const [hargaOtr, setHargaOtr] = useState("");
   const [uangPinjamanInput, setUangPinjamanInput] = useState("");
 
+  const selectedWilayah = WILAYAH_TLO_MAP[wilayahId] || WILAYAH_TLO_MAP[DEFAULT_WILAYAH_ID];
   const otrNum = Number(hargaOtr) || 0;
   const suggestedUP = suggestedUP90(otrNum);
   const result = useMemo(
-    () => computeSimulasiEksternal(otrNum, uangPinjamanInput),
-    [otrNum, uangPinjamanInput]
+    () => computeSimulasiEksternal(otrNum, uangPinjamanInput, wilayahId),
+    [otrNum, uangPinjamanInput, wilayahId]
   );
 
   const handleSelectMotor = (motorId) => {
@@ -312,6 +351,7 @@ export default function App() {
   };
 
   const handleReset = () => {
+    setWilayahId(DEFAULT_WILAYAH_ID);
     setSelectedMotorId("");
     setNamaMotor("");
     setHargaOtr("");
@@ -328,7 +368,7 @@ export default function App() {
     const width = 520;
     const padding = 24;
     const rowH = 26;
-    const headerH = 166;
+    const headerH = 184;
     const canvasHeight = headerH + 28 + result.perTenor.length * rowH + 52;
     const canvasWidth = width + padding * 2;
 
@@ -393,9 +433,14 @@ export default function App() {
     ctx.font = "11.5px Arial, sans-serif";
     ctx.fillText(`Nama Motor: ${namaMotor || "-"}`, padding, 116);
     ctx.fillText(
-      `Harga OTR: ${formatRupiah(otrNum)}   •   Uang Pinjaman: ${formatRupiah(result.uangPinjaman)}`,
+      `Wilayah Tarif: ${selectedWilayah.label} (${selectedWilayah.cakupan})`,
       padding,
       134
+    );
+    ctx.fillText(
+      `Harga OTR: ${formatRupiah(otrNum)}   •   Uang Pinjaman: ${formatRupiah(result.uangPinjaman)}`,
+      padding,
+      152
     );
     ctx.fillText(
       `Tanggal Simulasi Cetak: ${new Date().toLocaleString("id-ID", {
@@ -403,7 +448,7 @@ export default function App() {
         timeStyle: "short",
       })}`,
       padding,
-      152
+      170
     );
 
     let y = headerH;
@@ -571,6 +616,93 @@ export default function App() {
               style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}
             >
               <div style={{ gridColumn: "span 2" }}>
+                <label style={simLabelStyle}>Zonasi Tarif Wilayah (Tarif TLO)</label>
+                <div className="simulator-wilayah-grid">
+                  {WILAYAH_TLO_OPTIONS.map((w) => {
+                    const active = w.id === selectedWilayah.id;
+                    return (
+                      <button
+                        key={w.id}
+                        type="button"
+                        onClick={() => setWilayahId(w.id)}
+                        style={{
+                          textAlign: "left",
+                          padding: "10px 12px",
+                          borderRadius: 8,
+                          border: active ? "2px solid #0A5C36" : "1px solid #DCD4C0",
+                          background: active ? "#EEF6F0" : "#FAF9F5",
+                          cursor: "pointer",
+                          fontFamily: "'Helvetica Neue', Arial, sans-serif",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 8,
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: 13.5,
+                              fontWeight: 700,
+                              color: active ? "#0A5C36" : "#16302C",
+                            }}
+                          >
+                            {w.label}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                              padding: "2px 7px",
+                              borderRadius: 999,
+                              background: active ? "#0A5C36" : "#E8E3D5",
+                              color: active ? "#fff" : "#3F5A54",
+                            }}
+                          >
+                            TLO {w.tloLabel}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 11.5,
+                            color: "#3F5A54",
+                            marginTop: 4,
+                            lineHeight: 1.35,
+                          }}
+                        >
+                          {w.ringkas}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div
+                  style={{
+                    marginTop: 8,
+                    padding: "10px 12px",
+                    borderRadius: 8,
+                    background: "#F8F7F2",
+                    border: "1px solid #E5DFD0",
+                    fontFamily: "'Helvetica Neue', Arial, sans-serif",
+                    fontSize: 11.5,
+                    color: "#3F5A54",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <div>
+                    <strong style={{ color: "#123530" }}>Cakupan Daerah ({selectedWilayah.label}):</strong>{" "}
+                    {selectedWilayah.cakupan}
+                  </div>
+                  <div style={{ marginTop: 2 }}>
+                    <strong style={{ color: "#123530" }}>Contoh Kode Plat Nomor (Nopol):</strong>{" "}
+                    {selectedWilayah.nopol}
+                  </div>
+                </div>
+              </div>
+              <div style={{ gridColumn: "span 2" }}>
                 <label style={simLabelStyle}>Pilih Motor (Otomatis Isi Nama, Harga OTR &amp; Uang Pinjaman)</label>
                 <select
                   style={{
@@ -689,7 +821,16 @@ export default function App() {
               padding: 22,
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 10,
+                flexWrap: "wrap",
+                marginBottom: 16,
+              }}
+            >
               <div
                 style={{
                   fontSize: 12,
@@ -702,6 +843,20 @@ export default function App() {
               >
                 Simulasi Angsuran per Tenor
               </div>
+              <span
+                style={{
+                  fontFamily: "'Helvetica Neue', Arial, sans-serif",
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  color: "#0A5C36",
+                  background: "#EEF6F0",
+                  border: "1px solid #C8E6C9",
+                  borderRadius: 999,
+                  padding: "3px 10px",
+                }}
+              >
+                {selectedWilayah.label} • TLO {selectedWilayah.tloLabel}
+              </span>
             </div>
             <div className="simulator-table-wrap">
               <table

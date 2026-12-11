@@ -368,7 +368,7 @@ export default function App() {
     const width = 520;
     const padding = 24;
     const rowH = 26;
-    const headerH = 184;
+    const headerH = 166;
     const canvasHeight = headerH + 28 + result.perTenor.length * rowH + 52;
     const canvasWidth = width + padding * 2;
 
@@ -433,14 +433,9 @@ export default function App() {
     ctx.font = "11.5px Arial, sans-serif";
     ctx.fillText(`Nama Motor: ${namaMotor || "-"}`, padding, 116);
     ctx.fillText(
-      `Wilayah Tarif: ${selectedWilayah.label} (${selectedWilayah.cakupan})`,
-      padding,
-      134
-    );
-    ctx.fillText(
       `Harga OTR: ${formatRupiah(otrNum)}   •   Uang Pinjaman: ${formatRupiah(result.uangPinjaman)}`,
       padding,
-      152
+      134
     );
     ctx.fillText(
       `Tanggal Simulasi Cetak: ${new Date().toLocaleString("id-ID", {
@@ -448,7 +443,7 @@ export default function App() {
         timeStyle: "short",
       })}`,
       padding,
-      170
+      152
     );
 
     let y = headerH;
